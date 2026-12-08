@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Buat Kamu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(16px, 4vw, 36px);
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Ctext x='15' y='45' fill='%234a4a4a' font-family='Georgia, serif' font-style='italic' font-size='26' transform='rotate(-8 15 45)'%3Elove%3C/text%3E%3Ctext x='125' y='75' fill='%234a4a4a' font-family='Georgia, serif' font-style='italic' font-size='28' transform='rotate(-5 125 75)'%3Elove%3C/text%3E%3Ctext x='45' y='135' fill='%234a4a4a' font-family='Georgia, serif' font-style='italic' font-size='27' transform='rotate(-7 45 135)'%3Elove%3C/text%3E%3Ctext x='140' y='185' fill='%234a4a4a' font-family='Georgia, serif' font-style='italic' font-size='25' transform='rotate(-6 140 185)'%3Elove%3C/text%3E%3Cpath d='M95 35 c-4-6-12-4-12 2 c0 6 12 13 12 13 s12-7 12-13 c0-6-8-8-12-2z' fill='%23ffd6e0'/%3E%3Cpath d='M185 30 c-3-5-10-3-10 2 c0 5 10 10 10 10 s10-5 10-10 c0-5-7-7-10-2z' fill='%23ffe0e8'/%3E%3Cpath d='M30 90 c-4-6-12-4-12 2 c0 6 12 13 12 13 s12-7 12-13 c0-6-8-8-12-2z' fill='%23ffd6e0'/%3E%3Cpath d='M115 120 c-3-5-10-3-10 2 c0 5 10 10 10 10 s10-5 10-10 c0-5-7-7-10-2z' fill='%23ffe0e8'/%3E%3Cpath d='M85 185 c-4-6-12-4-12 2 c0 6 12 13 12 13 s12-7 12-13 c0-6-8-8-12-2z' fill='%23ffd6e0'/%3E%3Ccircle cx='70' cy='60' r='2' fill='%23d8d8d8'/%3E%3Ccircle cx='165' cy='115' r='2' fill='%23d8d8d8'/%3E%3Ccircle cx='35' cy='175' r='2' fill='%23d8d8d8'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: clamp(170px, 22vw, 240px);
+        }
+
+        /* Layer Hujan Love */
+        #loveRainLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .falling-love {
+            position: absolute;
+            top: -40px;
+            user-select: none;
+            animation: fallDown linear forwards;
+        }
+
+        @keyframes fallDown {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.9);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.9;
+            }
+
+            85% {
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Partikel Love Interaktif saat Layar Diklik/Disentuh */
+        .tap-love {
+            position: fixed;
+            pointer-events: none;
+            user-select: none;
+            z-index: 9999;
+            animation: burstUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstUp {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Container Utama */
+        .container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            z-index: 5;
+            margin: auto;
+        }
+
+        .cats-illustration {
+            width: clamp(105px, 24vw, 145px);
+            height: auto;
+            margin-bottom: -7px;
+            z-index: 6;
+            animation: floatCat 2.8s ease-in-out infinite;
+        }
+
+        @keyframes floatCat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .pink-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border: clamp(3px, 0.5vw, 4.5px) solid #ff1493;
+            border-radius: clamp(14px, 2vw, 20px);
+            padding: clamp(16px, 3vw, 24px) clamp(16px, 3.5vw, 28px);
+            box-shadow: 0 8px 24px rgba(255, 20, 147, 0.16);
+            color: #111111;
+        }
+
+        .question-text {
+            font-size: clamp(16px, 2.5vw, 21px);
+            font-weight: 700;
+        }
+
+        .message-box {
+            margin-bottom: clamp(12px, 2vw, 18px);
+        }
+
+        .message-box p {
+            font-size: clamp(13px, 1.8vw, 15.5px);
+            font-weight: 600;
+            line-height: 1.6;
+            color: #181818;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: clamp(12px, 2.5vw, 22px);
+            margin-top: clamp(16px, 2.5vw, 22px);
+            width: 100%;
+            position: relative;
+            min-height: 56px;
+        }
+
+        .btn-pink {
+            background-color: #ff1493;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: clamp(11px, 1.8vw, 14px) clamp(20px, 3.2vw, 32px);
+            font-size: clamp(13px, 1.8vw, 15.5px);
+            font-weight: 600;
+            cursor: pointer;
+            min-width: clamp(140px, 32vw, 185px);
+            box-shadow: 0 4px 14px rgba(255, 20, 147, 0.32);
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            line-height: 1.3;
+        }
+
+        .btn-pink:hover {
+            background-color: #e6007e;
+            transform: scale(1.04);
+            box-shadow: 0 6px 18px rgba(255, 20, 147, 0.42);
+        }
+
+        .btn-pink:active {
+            transform: scale(0.96);
+        }
+
+        #btnNo {
+            position: relative;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Pop-up Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.48);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 999;
+            backdrop-filter: blur(3px);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border: 4px solid #ff1493;
+            border-radius: 22px;
+            padding: clamp(22px, 4vw, 32px) clamp(20px, 4vw, 30px);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 14px 36px rgba(255, 20, 147, 0.28);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-heart {
+            font-size: clamp(34px, 5vw, 44px);
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            font-size: clamp(15px, 2.2vw, 18px);
+            font-weight: 700;
+            color: #181818;
+            line-height: 1.55;
+            margin-bottom: 22px;
+        }
+
+        /* Layar Penutup jika browser memblokir auto-close tab */
+        .exit-screen {
+            position: fixed;
+            inset: 0;
+            background: #fff5f9;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes popUp {
+            from {
+                transform: scale(0.82);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .btn-pink {
+                min-width: 128px;
+                padding: 10px 16px;
+                font-size: 12.5px;
+            }
+
+            .button-group {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Layer Hujan Love -->
+    <div id="loveRainLayer"></div>
+
+    <!-- Lagu latar belakang -->
+    <audio id="bgMusic" src="lagu_petty.mp4" loop></audio>
+
+    <div class="container">
+        <!-- Ilustrasi 2 Kucing Lucu -->
+        <svg class="cats-illustration" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+            <!-- Kucing Coklat -->
+            <path d="M35 35 L28 15 L48 25 Z" fill="#a67c52" stroke="#4a3520" stroke-width="2.5"
+                stroke-linejoin="round" />
+            <path d="M62 25 L75 15 L72 35 Z" fill="#a67c52" stroke="#4a3520" stroke-width="2.5"
+                stroke-linejoin="round" />
+            <ellipse cx="52" cy="43" rx="23" ry="19" fill="#a67c52" stroke="#4a3520" stroke-width="2.5" />
+            <path d="M32 95 C28 70, 35 58, 52 58 C68 58, 74 72, 72 95 Z" fill="#a67c52" stroke="#4a3520"
+                stroke-width="2.5" />
+            <path d="M31 88 Q12 88 15 72 Q18 62 27 72" fill="none" stroke="#a67c52" stroke-width="7"
+                stroke-linecap="round" />
+            <path d="M31 88 Q12 88 15 72 Q18 62 27 72" fill="none" stroke="#4a3520" stroke-width="2.5"
+                stroke-linecap="round" />
+            <path d="M41 42 Q44 39 47 42" fill="none" stroke="#2b1d0e" stroke-width="2" stroke-linecap="round" />
+            <path d="M56 42 Q59 39 62 42" fill="none" stroke="#2b1d0e" stroke-width="2" stroke-linecap="round" />
+            <circle cx="51.5" cy="45.5" r="2" fill="#ff8da1" />
+            <path d="M48 48 Q51.5 51 55 48" fill="none" stroke="#2b1d0e" stroke-width="1.8" stroke-linecap="round" />
+
+            <!-- Kucing Putih -->
+            <path d="M88 35 L85 15 L102 25 Z" fill="#ffffff" stroke="#555555" stroke-width="2.5"
+                stroke-linejoin="round" />
+            <path d="M116 25 L132 15 L126 35 Z" fill="#ffffff" stroke="#555555" stroke-width="2.5"
+                stroke-linejoin="round" />
+            <ellipse cx="107" cy="43" rx="23" ry="19" fill="#ffffff" stroke="#555555" stroke-width="2.5" />
+            <path d="M86 95 C84 72, 90 58, 107 58 C124 58, 130 70, 127 95 Z" fill="#ffffff" stroke="#555555"
+                stroke-width="2.5" />
+            <path d="M126 88 Q145 88 142 72 Q139 62 130 72" fill="none" stroke="#ffffff" stroke-width="7"
+                stroke-linecap="round" />
+            <path d="M126 88 Q145 88 142 72 Q139 62 130 72" fill="none" stroke="#555555" stroke-width="2.5"
+                stroke-linecap="round" />
+            <path d="M96 42 Q99 39 102 42" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" />
+            <path d="M111 42 Q114 39 117 42" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" />
+            <circle cx="106.5" cy="45.5" r="2" fill="#ff8da1" />
+            <path d="M103 48 Q106.5 51 110 48" fill="none" stroke="#333333" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M72 72 Q82 68 90 73" fill="none" stroke="#4a3520" stroke-width="3" stroke-linecap="round" />
+        </svg>
+
+        <!-- HALAMAN 1 -->
+        <div id="screen1" style="width: 100%;">
+            <div class="pink-box">
+                <p class="question-text">Kamu lagi sedih ya ?</p>
+            </div>
+
+            <div class="button-group">
+                <button id="btnYes" class="btn-pink">iya,lagisedih</button>
+                <button id="btnNo" class="btn-pink">ga,b aja</button>
+            </div>
+        </div>
+
+        <!-- HALAMAN 2 -->
+        <div id="screen2" class="hidden" style="width: 100%;">
+            <div class="pink-box message-box">
+                <p>
+                    Hey Patimah, nggak apa-apa banget kalau hari ini kamu lagi sedih atau capek. Kamu udah keren banget
+                    bisa bertahan sejauh ini, serius deh, kamu itu cewek paling kuat yang aku kenal. Tapi inget ya,
+                    nggak semua hal berat harus kamu tahan sendiri. Sini cerita, atau kalau belum mau cerita juga nggak
+                    masalah—yang penting kamu tahu ada aku di sini yang nemenin kamu.
+                </p>
+            </div>
+
+            <div class="pink-box message-box">
+                <p>
+                    kamu itu cewek kuat,cewek mandiri, cewek baik ,cantik, menggemaskan gemoy dan pengen ku cubit-cubit
+                    terus walau kamu ogah ogahan buat di pegang tapi aku tetep gemes akhh rawrrr. tapi kamu juga manusia
+                    bukan spiderwomen patimah jadi its okey kalo kamu lagi mengalami hari yang kurang nyaman ada aku
+                    nanti kita karokean bareng ya biar kamu ga sedih lagu dangdut koplo aja biar seru ehe.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button id="btnFinalMsg" class="btn-pink">ada satu pesan<br>klik ya</button>
+                <button id="btnExit" class="btn-pink">keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP PESAN AKHIR -->
+    <div id="popupModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-heart">💖</div>
+            <p class="modal-text">jangan sedih lagi ya kan ada aku kamu ga sendiri okey</p>
+            <button id="btnClosePopup" class="btn-pink">Iyaa, makasih yaa 💕</button>
+        </div>
+    </div>
+
+    <!-- LAYAR PENUTUP OTOMATIS (Fallback jika tab dibuka langsung dari file manager) -->
+    <div id="exitScreen" class="exit-screen hidden">
+        <div class="modal-card">
+            <div class="modal-heart">👋💖</div>
+            <p class="modal-text">Program ditutup. Semangat terus ya hari ini! 🌸</p>
+        </div>
+    </div>
+
+    <script>
+        const screen1 = document.getElementById('screen1');
+        const screen2 = document.getElementById('screen2');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const btnFinalMsg = document.getElementById('btnFinalMsg');
+        const btnExit = document.getElementById('btnExit');
+        const popupModal = document.getElementById('popupModal');
+        const btnClosePopup = document.getElementById('btnClosePopup');
+        const exitScreen = document.getElementById('exitScreen');
+        const bgMusic = document.getElementById('bgMusic');
+        const loveRainLayer = document.getElementById('loveRainLayer');
+
+        let currentX = 0;
+        let currentY = 0;
+        const loveIcons = ['💖', '💗', '💕', '💓', '🩷', '❤️', '✨'];
+
+        // 1. EFEK HUJAN LOVE TERUS-MENERUS
+        function createFallingLove() {
+            const heart = document.createElement('span');
+            heart.className = 'falling-love';
+            heart.textContent = loveIcons[Math.floor(Math.random() * loveIcons.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 16 + 14) + 'px';
+
+            const duration = Math.random() * 3 + 3.2; // 3.2s - 6.2s
+            heart.style.animationDuration = duration + 's';
+
+            loveRainLayer.appendChild(heart);
+            setTimeout(() => heart.remove(), duration * 1000);
+        }
+
+        // Hujan love lembut sejak awal, dan makin ramai setelah klik "iya,lagisedih"
+        let rainInterval = setInterval(createFallingLove, 450);
+
+        // 2. EFEK INTERAKTIF: LEDAKAN LOVE SAAT LAYAR DIKLIK / DISENTUH
+        function spawnLoveBurst(x, y, count = 7) {
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('span');
+                particle.className = 'tap-love';
+                particle.textContent = loveIcons[Math.floor(Math.random() * loveIcons.length)];
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.fontSize = (Math.random() * 14 + 14) + 'px';
+
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5);
+                const distance = Math.random() * 75 + 35;
+                const dx = Math.cos(angle) * distance + 'px';
+                const dy = (Math.sin(angle) * distance - 30) + 'px';
+                const rot = (Math.random() * 90 - 45) + 'deg';
+
+                particle.style.setProperty('--dx', dx);
+                particle.style.setProperty('--dy', dy);
+                particle.style.setProperty('--rot', rot);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            spawnLoveBurst(e.clientX, e.clientY, 6);
+        });
+
+        // 3. TOMBOL "ga,b aja" MENGHINDAR RESPONSIF (HP & LAPTOP)
+        function dodgeButton(e) {
+            if (e) e.preventDefault();
+
+            const rect = btnNo.getBoundingClientRect();
+            const origLeft = rect.left - currentX;
+            const origTop = rect.top - currentY;
+            const margin = 16;
+
+            const minX = margin - origLeft;
+            const maxX = window.innerWidth - rect.width - margin - origLeft;
+            const minY = margin - origTop;
+            const maxY = window.innerHeight - rect.height - margin - origTop;
+
+            const clampMinX = Math.max(minX, -220);
+            const clampMaxX = Math.min(maxX, 220);
+            const clampMinY = Math.max(minY, -180);
+            const clampMaxY = Math.min(maxY, 180);
+
+            let nextX = Math.floor(Math.random() * (clampMaxX - clampMinX + 1)) + clampMinX;
+            let nextY = Math.floor(Math.random() * (clampMaxY - clampMinY + 1)) + clampMinY;
+
+            if (Math.abs(nextX - currentX) < 40 && Math.abs(nextY - currentY) < 40) {
+                nextX = currentX > 0 ? clampMinX : clampMaxX;
+                nextY = currentY > 0 ? clampMinY : clampMaxY;
+            }
+
+            currentX = nextX;
+            currentY = nextY;
+            btnNo.style.transform = `translate(${currentX}px, ${currentY}px)`;
+        }
+
+        window.addEventListener('resize', () => {
+            currentX = 0;
+            currentY = 0;
+            btnNo.style.transform = 'translate(0px, 0px)';
+        });
+
+        btnNo.addEventListener('mouseover', dodgeButton);
+        btnNo.addEventListener('touchstart', dodgeButton, { passive: false });
+        btnNo.addEventListener('click', dodgeButton);
+
+        // 4. TOMBOL "iya,lagisedih" -> BUKA PESAN, PUTAR LAGU & PERDERAS HUJAN LOVE
+        btnYes.addEventListener('click', (e) => {
+            screen1.classList.add('hidden');
+            screen2.classList.remove('hidden');
+
+            // Hujan love jadi lebih deras
+            clearInterval(rainInterval);
+            rainInterval = setInterval(createFallingLove, 180);
+            spawnLoveBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 16);
+
+            bgMusic.play().catch((err) => {
+                console.log('Menunggu file lagu_petty.mp3:', err);
+            });
+        });
+
+        // 5. POP-UP PESAN AKHIR
+        btnFinalMsg.addEventListener('click', (e) => {
+            popupModal.classList.remove('hidden');
+            spawnLoveBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 18);
+        });
+
+        btnClosePopup.addEventListener('click', () => {
+            popupModal.classList.add('hidden');
+        });
+
+        popupModal.addEventListener('click', (e) => {
+            if (e.target === popupModal) {
+                popupModal.classList.add('hidden');
+            }
+        });
+
+        // 6. TOMBOL "keluar" -> LANGSUNG MENUTUP PROGRAM / TAB
+        btnExit.addEventListener('click', () => {
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            clearInterval(rainInterval);
+
+            // Coba tutup jendela/tab langsung
+            window.open('', '_self', '');
+            window.close();
+
+            // Jika browser HP/Chrome memblokir penutupan otomatis tab yang dibuka manual,
+            // langsung tampilkan layar penutup bersih sehingga program benar-benar berhenti
+            setTimeout(() => {
+                exitScreen.classList.remove('hidden');
+            }, 150);
+        });
+    </script>
+</body>
+
+</html>
